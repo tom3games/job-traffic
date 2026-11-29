@@ -998,6 +998,7 @@ function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
+  $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
   $('#bMoreX').setAttribute('aria-label', T.close)
   syncFlagBtn()
   if (!$('#moreBox').hidden) fillMore()
@@ -1066,7 +1067,7 @@ async function toResult(out) {
   S.slowT = 0
   if (!S.photo) capturePhoto(new THREE.Vector3(0, 0.5, -12), 0)
   S.mode = 'resultWait'; S.result = calcResult(out); S.resT = 0; S.stamped = false
-  for (const id of ['#rBtns1', '#rBtns2', '#bMore']) $(id).classList.remove('on')
+  for (const id of ['#rBtns1', '#bMore']) $(id).classList.remove('on')
   tutHint(null); closeAsk()
   try { await document.fonts.ready } catch (e) {}
   S.mode = 'result'; drawSlip(0); show('vResult'); clearFx(); fitSlip(); Snd.setTrack(out ? null : 'end'); if (out) Snd.sfx('boo')
@@ -1085,7 +1086,7 @@ function updateReveal(dt) {
   S.resT += dt
   if (S.resT > 0.6 && S.resT < 1.0) drawSlip(clamp((S.resT - 0.6) / 0.35, 0, 1))
   if (S.resT >= 1.0 && !S.stamped) { S.stamped = true; drawSlip(1); Snd.sfx('stamp'); fx.shake(0.012, 0.2) }
-  if (S.resT > 1.3) for (const id of ['#rBtns1', '#rBtns2', '#bMore']) $(id).classList.add('on')
+  if (S.resT > 1.3) for (const id of ['#rBtns1', '#bMore']) $(id).classList.add('on')
 }
 function finishReveal() { if (S.mode === 'result' && S.resT < 1.3) { S.resT = 1.29; updateReveal(0.02) } }
 // 山場の写真（正方形）
@@ -1097,11 +1098,6 @@ function capturePhoto(pos, pri) {
   const c = document.createElement('canvas'); c.width = c.height = 300
   try { c.getContext('2d').drawImage(src, cx - s / 2, cy - s / 2, s, s, 0, 0, 300, 300) } catch (e) { return }
   S.photo = c; S.photoPri = pri
-}
-async function saveCard() {
-  Snd.sfx('tap'); finishReveal()
-  try { await document.fonts.ready } catch (e) {}
-  const a = document.createElement('a'); a.href = $('#slip').toDataURL('image/png'); a.download = `job-traffic-${S.result.net}.png`; document.body.appendChild(a); a.click(); a.remove()
 }
 function shareText() { const r = S.result, T = TT(); return T.share.replace('{Y}', (r.net < 0 ? '-' : '') + Math.abs(r.net).toLocaleString('en-US')).replace('{C}', S.lang === 'ja' ? `監督「${r.rank.cmt.ja}」` : `Boss: "${r.rank.cmt.en}"`) }
 function xPost() { const text = shareText(); return { text, url: D.PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(D.PUBLIC_URL)}` } }
@@ -1173,8 +1169,7 @@ $('#bStart').onclick = () => startRun()
 $('#bHow').onclick = () => { Snd.init(); Snd.sfx('tap'); show('vHow') }
 $('#bHowBack').onclick = () => { Snd.sfx('tap'); show('vTitle') }
 $('#bAgain').onclick = () => startRun()
-$('#bTitle').onclick = () => toTitle()
-$('#bSave').onclick = saveCard
+$('#bHome').onclick = () => toTitle()
 $('#bX').onclick = openX
 $('#bMore').onclick = openMore
 $('#bMoreT').onclick = openMore
