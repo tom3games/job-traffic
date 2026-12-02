@@ -4,7 +4,7 @@ import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js'
 import { clone as skClone } from './vendor/jsm/utils/SkeletonUtils.js'
 import { mergeGeometries } from './vendor/jsm/utils/BufferGeometryUtils.js'
 import { setupLook, enableShadows, surfaceTex, createFx, look, addBlobShadow, tidyTexts } from './look.js'
-import { drawPayslip, totals } from './payslip.js'
+import { drawPayslip, totals } from './payslip.js?v=2'
 
 const D = window.JT_DATA
 const $ = s => document.querySelector(s)
@@ -26,12 +26,14 @@ const GUARD = [-2.95, -6.7], PARTNER = [3.05, -29.8]
 const SHIFT = D.SHIFT, HOUR = SHIFT.sec / (SHIFT.h1 - SHIFT.h0)
 
 const S = {
-  mode: 'title', lang: store.get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'),
+  mode: 'title', lang: (() => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), sv = store.get('lang'); return ['ja', 'en', 'ko'].includes(q) ? q : ['ja', 'en', 'ko'].includes(sv) ? sv : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase()) })(),
   rand: Math.random, time: 0, flag: 'stop', flagT: 0, cars: [], cones: [], fxList: [],
   crash: 0, bike: 0, honk: 0, granny: 0, cone: 0, passed: 0, candy: 0, lastCrashT: -99, lastBikeT: -99,
   tut: 0, dbgPause: false, noSpawn: false, outT: 0, endT: 0, photo: null, photoPri: 0,
 }
 const TT = () => D.T[S.lang]
+const L3 = (ja, en, ko) => ({ ja, en, ko })[S.lang]
+let LM
 const pick = a => a[Math.floor(S.rand() * a.length) % a.length]
 
 // ---------- 音（録音素材だけ。合成音は使わない。エンジンは sfx.js、出所は CREDITS.md）
@@ -195,12 +197,12 @@ function buildWorkZone() {
   const sign = new THREE.Group(); sign.position.set(-(RW + 1.0), 0.18, -2.2); sign.rotation.y = 0.35; scene.add(sign)
   const sTex = canvasTex(256, 360, (x, w, h) => {
     x.fillStyle = '#ffd21a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1d1a16'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10)
-    x.fillStyle = '#1d1a16'; x.textAlign = 'center'; x.font = `900 42px ${FONT}`; x.fillText(S.lang === 'ja' ? '工事中' : 'WORK', w / 2, 64)
+    x.fillStyle = '#1d1a16'; x.textAlign = 'center'; x.font = `900 42px ${FONT}`; x.fillText(S.lang !== 'en' ? '工事中' : 'WORK', w / 2, 64)
     // おじぎする人
     x.save(); x.translate(w / 2 - 10, 190); x.fillStyle = '#1d1a16'
     x.beginPath(); x.arc(46, -34, 17, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(46, -40, 17, Math.PI, 0); x.fill(); x.fillStyle = '#1d1a16'
     x.lineWidth = 16; x.lineCap = 'round'; x.strokeStyle = '#1d1a16'; x.beginPath(); x.moveTo(30, -22); x.lineTo(-10, 10); x.lineTo(-10, 70); x.stroke(); x.beginPath(); x.moveTo(20, -14); x.lineTo(28, 30); x.stroke(); x.restore()
-    x.font = `900 26px ${FONT}`; x.fillText(S.lang === 'ja' ? 'ご迷惑を' : 'Sorry for', w / 2, 300); x.fillText(S.lang === 'ja' ? 'おかけします' : 'the trouble', w / 2, 334)
+    x.font = `900 26px ${FONT}`; x.fillText(S.lang !== 'en' ? 'ご迷惑を' : 'Sorry for', w / 2, 300); x.fillText(S.lang !== 'en' ? 'おかけします' : 'the trouble', w / 2, 334)
   })
   mesh(new THREE.PlaneGeometry(0.9, 1.26), std(0xffffff, { map: sTex, roughness: 0.6 }), 0, 1.25, 0.02, sign)
   const sb = mesh(new THREE.BoxGeometry(0.98, 1.34, 0.04), std(0x333333), 0, 1.25, -0.01, sign); sb.castShadow = true
@@ -997,9 +999,10 @@ function show(id) { for (const v of views) $('#' + v).hidden = v !== id; $('#mor
 function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
-  $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
-  $('#bHow').setAttribute('aria-label', S.lang === 'ja' ? '遊び方' : 'How to play')
-  $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
+  LM.refresh()
+  $('#bHow').setAttribute('aria-label', L3('遊び方', 'How to play', '게임 방법'))
+  $('#bX').setAttribute('aria-label', L3('Xでポスト', 'Post on X', 'X에 올리기'))
+  if (S.lang === 'ko') document.fonts.load('900 30px "Gothic A1"', '가').catch(() => {})
   $('#bMoreX').setAttribute('aria-label', T.close)
   syncFlagBtn()
   if (!$('#moreBox').hidden) fillMore()
@@ -1100,12 +1103,12 @@ function capturePhoto(pos, pri) {
   try { c.getContext('2d').drawImage(src, cx - s / 2, cy - s / 2, s, s, 0, 0, 300, 300) } catch (e) { return }
   S.photo = c; S.photoPri = pri
 }
-function shareText() { const r = S.result, T = TT(); return T.share.replace('{Y}', (r.net < 0 ? '-' : '') + Math.abs(r.net).toLocaleString('en-US')).replace('{C}', S.lang === 'ja' ? `監督「${r.rank.cmt.ja}」` : `Boss: "${r.rank.cmt.en}"`) }
+function shareText() { const r = S.result, T = TT(); return T.share.replace('{Y}', (r.net < 0 ? '-' : '') + Math.abs(r.net).toLocaleString('en-US')).replace('{C}', L3(`監督「${r.rank.cmt.ja}」`, `Boss: "${r.rank.cmt.en}"`, `감독: “${r.rank.cmt.ko}”`)) }
 function xPost() { const text = shareText(); return { text, url: D.PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(D.PUBLIC_URL)}` } }
 function openX() { if (!S.result) return; Snd.sfx('tap'); window.open(xPost().href, '_blank', 'noopener') }
 // ほかのバカゲー
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-function fillMore() { const L = S.lang; $('#moreL').innerHTML = D.others.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener"><img src="${esc(g.url)}og.png" alt="" width="1200" height="630" decoding="async"><b>${esc(g[L])}</b><span>${esc(L === 'ja' ? g.dj : g.de)}</span></a>`).join('') }
+function fillMore() { const L = S.lang; $('#moreL').innerHTML = D.others.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener"><img src="${esc(g.url)}og.png" alt="" width="1200" height="630" decoding="async"><b>${esc(g[L])}</b><span>${esc(L === 'ja' ? g.dj : L === 'ko' ? g.de_ko : g.de)}</span></a>`).join('') }
 function openMore() { Snd.init(); Snd.sfx('tap'); fillMore(); $('#moreBox').hidden = false }
 function closeMore() { if ($('#moreBox').hidden) return; $('#moreBox').hidden = true; Snd.sfx('tap') }
 
@@ -1164,6 +1167,7 @@ function syncMute() { $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.m
 function resize() { renderer.setSize(innerWidth, innerHeight, false); frameCamera(); fitSlip() }
 
 // ---------- 起動
+LM = LangMenu($('#bLang'), { langs: ['ja', 'en', 'ko'], get: () => S.lang, set: l => { Snd.init(); S.lang = l; store.set('lang', l); applyLang(); Snd.sfx('tap') } })
 buildWorld(); applyLang(); syncMute(); resize()
 addEventListener('resize', resize)
 $('#bStart').onclick = () => startRun()
@@ -1175,7 +1179,6 @@ $('#bMoreT').onclick = openMore
 $('#bMoreX').onclick = closeMore
 $('#moreBox').addEventListener('click', e => { if (e.target === e.currentTarget) closeMore() })
 $('#vResult').addEventListener('pointerdown', e => { if (!e.target.closest('button')) finishReveal() })
-$('#bLang').onclick = () => { Snd.init(); S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); applyLang(); Snd.sfx('tap') }
 $('#bMute').onclick = () => { Snd.init(); Snd.setMute(!Snd.muted); syncMute() }
 S.mode = 'title'; S.time = HOUR * 1.5; show('vTitle'); Snd.setTrack('title')
 requestAnimationFrame(loop)

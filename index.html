@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 6v54' stroke='%231d1a16' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M20 8h34l-6 12 6 12H20z' fill='%23d9412b' stroke='%231d1a16' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&family=Gothic+A1:wght@700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -40,6 +40,9 @@ button{font-family:inherit;color:inherit;font-size:inherit;-webkit-user-select:n
 #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 95% at 50% 50%,transparent 60%,rgba(10,14,22,.45) 100%)}
 
 .view{position:fixed;inset:0;z-index:10;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:max(58px,calc(env(safe-area-inset-top) + 52px)) 16px max(18px,calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 12px))}
+:root:lang(ko){--disp:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+:lang(ko) body{font-family:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;line-break:auto}
+html[lang=ko] :is(.ono,.logo .en,.logo .main,.logo .main b,.panel h2,.moreHd h2,.stChip b,#bFlag b,.rNum){font-family:var(--disp);font-weight:900}
 .btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:.04em;border:3px solid var(--ink);border-radius:16px;min-height:54px;padding:0 20px;cursor:pointer;width:100%;
   background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .06s,box-shadow .06s}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
@@ -214,7 +217,7 @@ html[lang=en] #bFlag b{font-family:var(--disp);font-weight:400;font-size:17px}
 <div id="loading">loading…</div>
 
 <div id="corner">
-  <button id="bLang" type="button" aria-label="Language"><span id="langTxt">EN</span></button>
+  <button id="bLang" type="button" aria-label="Language">JA</button>
   <button id="bMute" type="button" aria-label="Sound">
     <svg id="icOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
     <svg id="icOff" viewBox="0 0 24 24" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -292,8 +295,10 @@ html[lang=en] #bFlag b{font-family:var(--disp);font-weight:400;font-size:17px}
 })();
 </script>
 <script src="sfx.js?v=2"></script>
-<script src="data.js?v=4"></script>
-<script type="module" src="game.js?v=9"></script>
-<script src="support.js?v=7" data-ja="熱いお茶" data-en="hot tea"></script>
+<script src="data.js?v=5"></script>
+<script src="ko.js?v=1"></script>
+<script src="lmenu.js?v=1"></script>
+<script type="module" src="game.js?v=10"></script>
+<script src="support.js?v=8" data-ja="熱いお茶" data-en="hot tea" data-ko="따뜻한 차"></script>
 </body>
 </html>
