@@ -4,7 +4,7 @@ import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js'
 import { clone as skClone } from './vendor/jsm/utils/SkeletonUtils.js'
 import { mergeGeometries } from './vendor/jsm/utils/BufferGeometryUtils.js'
 import { setupLook, enableShadows, surfaceTex, createFx, look, addBlobShadow, tidyTexts } from './look.js'
-import { drawPayslip, totals } from './payslip.js?v=2'
+import { drawPayslip, totals } from './payslip.js?v=11'
 
 const D = window.JT_DATA
 const $ = s => document.querySelector(s)
